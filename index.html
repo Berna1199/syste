@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>System Cashout</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0; padding: 0;
+      background: #f9f9f9;
+      color: #222;
+    }
+    header {
+      background: linear-gradient(90deg,#ff004d,#ff7700);
+      color: #fff;
+      padding: 1rem;
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: bold;
+      position: relative;
+    }
+    .online {
+      font-size: 0.9rem;
+      position: absolute;
+      top: 1rem; right: 1rem;
+    }
+    main { padding: 1rem; }
+    .pill {
+      display: inline-block;
+      background: #eee;
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+    .history { margin-top: 1rem; }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.6rem;
+      background: #fff;
+      border-radius: 8px;
+      margin-bottom: 0.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .badge {
+      padding: 0.3rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: #fff;
+    }
+    .green { background: #00c853; }
+    .red { background: #d50000; }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      text-align: center;
+      padding: 1rem;
+      margin-top: 1rem;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      text-decoration: none;
+      color: #fff;
+    }
+    .btn-orange { background: #ff7700; }
+    .btn-green { background: #00c853; }
+    /* Modal */
+    .modal-overlay {
+      position: fixed; top:0; left:0; right:0; bottom:0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal {
+      background: #fff;
+      padding: 1.5rem;
+      border-radius: 10px;
+      max-width: 320px;
+      width: 90%;
+      text-align: center;
+      position: relative;
+    }
+    .modal h2 { margin-top: 0; }
+    .close {
+      position: absolute;
+      right: 0.7rem; top: 0.5rem;
+      font-size: 1.4rem;
+      cursor: pointer;
+    }
+    @media (max-width: 600px){
+      header{font-size:1.1rem;}
+      .btn{font-size:1rem;}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    System Cashout
+    <div class="online">● 0 online</div>
+  </header>
+
+  <main>
+    <div class="pill">📊 <span>Analisando velas</span></div>
+    <div class="history" id="historyList"></div>
+    <a href="https://sshortly.net/3a58144" target="_blank" class="btn btn-orange">Apostar</a>
+  </main>
+
+  <!-- Modal Aviso -->
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true">
+    <div class="modal">
+      <span class="close" id="closeX">&times;</span>
+      <h2>Aviso</h2>
+      <p>Antes de entrar no sistema Aviator, clique abaixo para confirmar.</p>
+      <a href="https://sshortly.net/3a58144" target="_blank" class="btn btn-green" id="modalClose">Acessar Plataforma</a>
+    </div>
+  </div>
+
+  <script>
+    const historyList = document.getElementById('historyList');
+    const onlineEl = document.querySelector('.online');
+    const pillText = document.querySelector('.pill span:nth-child(2)');
+    const overlay = document.getElementById('modalOverlay');
+    const modalClose = document.getElementById('modalClose');
+    const closeX = document.getElementById('closeX');
+
+    function nowTime() {
+      const d = new Date();
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function createHistoryItem(item) {
+      const el = document.createElement('div'); 
+      el.className = 'history-item';
+      const left = document.createElement('div'); 
+      left.innerHTML = `<div style="font-size:0.8rem;color:#555">${item.time}</div>
+        <div style="font-size:0.8rem">Apos: ${item.after} | Cash: ${item.cash} | Vela: ${item.vela}</div>`;
+      const badge = document.createElement('div'); 
+      badge.className = 'badge ' + (item.result==='GREEN'?'green':'red'); 
+      badge.textContent = item.result;
+      el.appendChild(left); 
+      el.appendChild(badge);
+      return el;
+    }
+
+    // Preenche histórico inicial
+    for(let i=0;i<3;i++){
+      historyList.appendChild(createHistoryItem({
+        time: nowTime(),
+        after: (Math.random()*5+1).toFixed(2)+'x',
+        cash: (Math.random()*3+1).toFixed(2)+'x',
+        vela: (Math.random()*9+1).toFixed(2)+'x',
+        result: Math.random()>0.4 ? 'GREEN':'LOSS'
+      }));
+    }
+
+    // Modal
+    function showModal(){ overlay.classList.add('show'); }
+    function hideModal(){ overlay.classList.remove('show'); }
+
+    window.addEventListener('load', ()=>{
+      // Online aleatório 1–20
+      onlineEl.textContent = `● ${Math.floor(Math.random()*20+1)} online`;
+      setTimeout(showModal, 2000);
+    });
+    modalClose.addEventListener('click', hideModal);
+    closeX.addEventListener('click', hideModal);
+    overlay.addEventListener('click', (e)=>{ if(e.target===overlay) hideModal(); });
+
+    // Atualizar frase do placar a cada 10s
+    const frasesVelas = [
+      "Analisando velas",
+      "Monitorando tendências",
+      "Calculando probabilidades",
+      "Estudando padrões",
+      "Verificando sinais",
+      "Aguardando oportunidades"
+    ];
+    setInterval(()=>{
+      pillText.textContent = frasesVelas[Math.floor(Math.random()*frasesVelas.length)];
+    },10000);
+  </script>
+</body>
+</html>
